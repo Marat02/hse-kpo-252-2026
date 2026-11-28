@@ -26,14 +26,21 @@ public class CarsController : Controller
     [HttpGet]
     public async Task<IReadOnlyCollection<Car>> GetCars(CancellationToken cancellationToken)
     {
-        var car = new Car(1);
-        return [car];
+        var cars = await _carService.GetCars(cancellationToken);
+        return cars;
     }
     
     [HttpGet("{id:int}")]
     public async Task<Car> GetCar([FromRoute] int id, CancellationToken cancellationToken)
     {
         var car = await _carService.GetCar(id, cancellationToken);
+        return car;
+    }
+    
+    [HttpPut("{id:int}")]
+    public async Task<Car> UpdateCar([FromRoute] int id, [FromBody] CarUpdateInfo info, CancellationToken cancellationToken)
+    {
+        var car = await _carService.UpdateCar(id, info.Color, cancellationToken);
         return car;
     }
 }

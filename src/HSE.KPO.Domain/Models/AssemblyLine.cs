@@ -24,27 +24,7 @@ public class AssemblyLine
         _strategy = strategy;
         _state = new ReadyState();
     }
-
-    public Car CreateCar()
-    {
-        _state = _state.StartWorking();
-
-        var car = new Car(1);
-        _strategy.Execute();
-        
-        var templateMethod = new CarTemplateMethod(car);
-        Assemble(templateMethod);
-        
-        var command = new CreateCarCommand();
-        command.Execute();
-        var testCar = command.Car;
-        
-        if (testCar.Id < 0)
-            command.Undo();
-        
-        _state.StopWorking();
-        return new Car(1);
-    }
+    
 
     public TruckCar CreateHeavyCar()
     {

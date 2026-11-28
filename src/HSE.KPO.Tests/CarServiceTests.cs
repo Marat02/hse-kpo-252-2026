@@ -18,7 +18,7 @@ public class CarServiceTests
         var carRepositoryMock = new Mock<ICarRepository>();
         carRepositoryMock.Setup(x => x.AddCar(It.IsAny<Car>())).Returns(new Car(1));
 
-        var carService = new CarService(carRepositoryMock.Object, new Mock<IBus>().Object);
+        var carService = new CarService(carRepositoryMock.Object, new Mock<IBus>().Object, new Mock<IEngineRepository>().Object);
         
         // Act
         var result = carService.CreateCar(1, CancellationToken.None);

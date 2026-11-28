@@ -2,7 +2,7 @@
 using HSE.KPO.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace HSE.KPO.Infrastructure;
+namespace HSE.KPO.Infrastructure.Repositories;
 
 public class Repository : ICarRepository
 {
@@ -15,7 +15,7 @@ public class Repository : ICarRepository
 
     public async Task<IReadOnlyCollection<Car>> GetCars(CancellationToken cancellationToken)
     {
-        var cars = await _context.Cars.ToArrayAsync(cancellationToken);
+        var cars = await _context.Cars.Include(t => t.Engine).ToArrayAsync(cancellationToken);
         return cars;
     }
 

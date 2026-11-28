@@ -7,6 +7,8 @@ public class CarsDbContext : DbContext
 {
     public DbSet<Car> Cars { get; set; }
 
+    public DbSet<Engine> Engines { get; set; }
+
     public CarsDbContext(DbContextOptions<CarsDbContext> options) : base(options)
     {
     }

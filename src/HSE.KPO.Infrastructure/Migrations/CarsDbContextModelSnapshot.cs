@@ -35,12 +35,41 @@ namespace HSE.KPO.Infrastructure.Migrations
                     b.Property<int>("DoorsCount")
                         .HasColumnType("integer");
 
+                    b.Property<int>("EngineId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("MoveCount")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EngineId");
+
                     b.ToTable("Cars");
+                });
+
+            modelBuilder.Entity("HSE.KPO.Domain.Models.Engine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Engines");
+                });
+
+            modelBuilder.Entity("HSE.KPO.Domain.Models.Car", b =>
+                {
+                    b.HasOne("HSE.KPO.Domain.Models.Engine", "Engine")
+                        .WithMany()
+                        .HasForeignKey("EngineId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Engine");
                 });
 #pragma warning restore 612, 618
         }

@@ -12,13 +12,20 @@ public class Car : IProduct, ICar
         _wheels = wheels;
         Color = 0;
     }
-
+    
     public Car(int id)
     {
         Id = id;
-        _engine = new Engine(1);
         _wheels = new IWheel[4];
         Color = 0;
+    }
+
+    public Car(int id, Engine engine)
+    {
+        Id = id;
+        _wheels = new IWheel[4];
+        Color = 0;
+        Engine = engine;
     }
     
     public int Id { get; private set; }
@@ -29,6 +36,8 @@ public class Car : IProduct, ICar
 
     public int DoorsCount { get; private set; } = 4;
     
+    public Engine Engine { get; private set; }
+    
     public virtual void Move()
     {
         Console.WriteLine("Moving");
@@ -36,4 +45,9 @@ public class Car : IProduct, ICar
     }
 
     public int SerialNumber { get; }
+    
+    public void SetColor(int color)
+    {
+        Color = color;
+    }
 }

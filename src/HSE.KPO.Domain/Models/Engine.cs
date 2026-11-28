@@ -2,15 +2,15 @@ namespace HSE.KPO.Domain.Models;
 
 public class Engine : IEngine
 {
-    private readonly int _id;
+    public int Id { get; private set; }
 
     public Engine(int id)
     {
-        _id = id;
+        Id = id;
     }
 
     public object Clone()
     {
-        return new Engine(_id);
+        return new Engine(Id);
     }
 }

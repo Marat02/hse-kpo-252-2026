@@ -14,12 +14,21 @@ builder.Services.AddControllers();
 builder.Services.AddCarsInfrastructure();
 builder.Services.AddScoped<ICarService, CarService>();
 
-builder.Services.AddMassTransit(x =>
-{
-    x.AddConsumers(typeof(ISalesApplicationMarker).Assembly);
-    x.UsingInMemory((context, configurator) => configurator.ConfigureEndpoints(context));
-});
 
+builder.Services.AddMassTransit(t =>
+{
+    t.UsingRabbitMq((context, cfg) =>
+    {
+        cfg.Host(builder.Configuration["RabbitMq:Host"], x =>
+        {
+            x.Username(builder.Configuration["RabbitMq:Username"]);
+            x.Password(builder.Configuration["RabbitMq:Password"]);
+        });
+        cfg.ConfigureEndpoints(context);
+    });
+
+    t.AddConsumers(typeof(Program).Assembly);
+});
 var app = builder.Build();
 app.MapControllers();
 
