@@ -1,8 +1,9 @@
+using Hangfire;
 using HSE.KPO.Application.Interfaces;
 using HSE.KPO.Application.Services;
 using HSE.KPO.Infrastructure;
 using HSE.KPO.Infrastructure.Extensions;
-using HSE.KPO.Sales.Application;
+using HSE.KPO.Infrastructure.Jobs;
 using MassTransit;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
-builder.Services.AddCarsInfrastructure();
+builder.Services.AddCarsInfrastructure(builder.Configuration);
 builder.Services.AddScoped<ICarService, CarService>();
 
 
@@ -39,6 +40,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI(options => { options.SwaggerEndpoint("/openapi/v1.json", "v1"); });
 }
 
+app.UseHangfireDashboard();
 app.UseHttpsRedirection();
 await CarsStartup.Migrate(app.Services);
+RecurringJob.AddOrUpdate<CarEventSendJob>("car-event-send-job", t =>
+    t.SendCarEvent(CancellationToken.None), Cron.Minutely);
 app.Run();

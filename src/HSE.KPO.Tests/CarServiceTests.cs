@@ -10,7 +10,7 @@ namespace HSE.KPO.Tests;
 public class CarServiceTests
 {
     private readonly Mock<ICarRepository> _carRepositoryMock = new();
-    
+
     [Fact]
     public void CarServiceExisted_CreateCar_CarCreated()
     {
@@ -18,11 +18,11 @@ public class CarServiceTests
         var carRepositoryMock = new Mock<ICarRepository>();
         carRepositoryMock.Setup(x => x.AddCar(It.IsAny<Car>())).Returns(new Car(1));
 
-        var carService = new CarService(carRepositoryMock.Object, new Mock<IBus>().Object, new Mock<IEngineRepository>().Object);
-        
+        var carService = new CarService(new Mock<IUnitOfWork>().Object);
+
         // Act
         var result = carService.CreateCar(1, CancellationToken.None);
-        
+
         // Assert
         Assert.NotNull(result);
         carRepositoryMock.Verify(x => x.AddCar(It.IsAny<Car>()), Times.Once);

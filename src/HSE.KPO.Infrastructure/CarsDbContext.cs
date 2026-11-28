@@ -1,3 +1,4 @@
+using HSE.KPO.CarAssembly.Public;
 using HSE.KPO.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,8 @@ public class CarsDbContext : DbContext
     public DbSet<Car> Cars { get; set; }
 
     public DbSet<Engine> Engines { get; set; }
+    
+    public DbSet<CarCreatedEvent> CarCreatedEvents { get; set; }
 
     public CarsDbContext(DbContextOptions<CarsDbContext> options) : base(options)
     {
