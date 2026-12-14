@@ -1,5 +1,6 @@
 using HSE.KPO.API.Infos;
 using HSE.KPO.Application.Interfaces;
+using HSE.KPO.Application.Models;
 using HSE.KPO.Domain.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,5 +43,12 @@ public class CarsController : Controller
     {
         var car = await _carService.UpdateCar(id, info.Color, cancellationToken);
         return car;
+    }
+
+    [HttpGet("count")]
+    public async Task<CarCount> GetCarCount(CancellationToken cancellationToken)
+    {
+        var carCount = await _carService.GetCarCount(cancellationToken);
+        return carCount;
     }
 }

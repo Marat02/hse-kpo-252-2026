@@ -30,6 +30,13 @@ public static class ServiceCollectionExtension
                 options.UseNpgsqlConnection(configuration.GetConnectionString("DefaultConnection"))));
         
         services.AddHangfireServer();
+        services.AddMemoryCache();
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = configuration.GetConnectionString("Redis");
+            options.InstanceName = "KPO";
+        });
+        
         return services;
     }
 }

@@ -17,6 +17,8 @@ public class CarViewModel : ICarViewPushEvent
 
     public void Pushed()
     {
+        _car.SetMoveCount(_car.MoveCount + 1);
+        
         _car.Move();
         foreach (var view in _carViews)
         {

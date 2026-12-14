@@ -1,9 +1,17 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace HSE.KPO.Domain.Models;
 
 public class Car : IProduct, ICar
 {
     private readonly IEngine _engine;
     private readonly IWheel[] _wheels;
+
+    [JsonConstructor]
+    private Car()
+    {
+    }
     
     public Car(int id, IWheel[] wheels, IEngine engine)
     {
@@ -49,5 +57,10 @@ public class Car : IProduct, ICar
     public void SetColor(int color)
     {
         Color = color;
+    }
+
+    public void SetMoveCount(int moveCount)
+    {
+        MoveCount = moveCount;
     }
 }

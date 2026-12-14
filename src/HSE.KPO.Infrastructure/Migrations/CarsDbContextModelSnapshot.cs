@@ -21,6 +21,22 @@ namespace HSE.KPO.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("HSE.KPO.Application.Models.CarCount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CarCount");
+                });
+
             modelBuilder.Entity("HSE.KPO.CarAssembly.Public.CarCreatedEvent", b =>
                 {
                     b.Property<int>("Id")

@@ -1,16 +1,20 @@
-﻿using HSE.KPO.Application.Repositories;
+﻿using System.Text.Json;
+using HSE.KPO.Application.Repositories;
 using HSE.KPO.Domain.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace HSE.KPO.Infrastructure.Repositories;
 
 public class Repository : ICarRepository
 {
     private readonly CarsDbContext _context;
+    private readonly IDistributedCache _distributedCache;
 
-    public Repository(CarsDbContext context)
+    public Repository(CarsDbContext context, IDistributedCache distributedCache)
     {
         _context = context;
+        _distributedCache = distributedCache;
     }
 
     public async Task<IReadOnlyCollection<Car>> GetCars(CancellationToken cancellationToken)
@@ -21,24 +25,39 @@ public class Repository : ICarRepository
 
     public async Task<Car?> GetCar(int id, CancellationToken cancellationToken)
     {
+        var carString = await _distributedCache.GetStringAsync(id.ToString(), cancellationToken);
+        if (carString is not null)
+        {
+            return JsonSerializer.Deserialize<Car>(carString);
+        }
+
         var car = await _context.Cars.Where(t => t.Id == id).FirstOrDefaultAsync(cancellationToken);
+        if (car is not null)
+        {
+            await _distributedCache.SetStringAsync(id.ToString(), JsonSerializer.Serialize(car), cancellationToken);
+        }
+
         return car;
     }
 
     public async Task<Car?> GetCar(int id, int moveCount, CancellationToken cancellationToken)
     {
-        var car = await _context.Cars.Where(t => t.Id == id && t.MoveCount == moveCount).FirstOrDefaultAsync(cancellationToken);
+        var car = await _context.Cars.Where(t => t.Id == id && t.MoveCount == moveCount)
+            .FirstOrDefaultAsync(cancellationToken);
         return car;
     }
-    
-    public Car AddCar(Car car)
+
+    public async Task<Car> AddCar(Car car, CancellationToken cancellationToken)
     {
         _context.Cars.Add(car);
+        var carCount = await _context.CarCount.SingleAsync(cancellationToken);
+        carCount.Count++;
+        
         return car;
     }
-    
-    public async Task SaveChangesAsync(CancellationToken cancellationToken)
+
+    public async Task<int> CarCount(CancellationToken cancellationToken)
     {
-        await _context.SaveChangesAsync(cancellationToken);
+        return (await _context.CarCount.SingleAsync(cancellationToken)).Count;
     }
 }
